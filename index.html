@@ -1,441 +1,297 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>📖 Справочник Берлина — Mini App</title>
-  <meta name="description" content="Полезные контакты: жильё, работа, врачи, документы, услуги. Удобный поиск и избранное." />
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    :root{
-      --bg:#0f1115;--card:#161a22;--text:#e6e8ee;--muted:#a2a8b3;
-      --primary:#6aa0ff;--accent:#ffc46a;--ok:#2ecc71;--danger:#ff6b6b;
-      --radius:16px;--shadow:0 10px 24px rgba(0,0,0,.35)
-    }
-    *{box-sizing:border-box}
-    html,body{height:100%}
-    body{
-      margin:0;background:var(--bg);color:var(--text);
-      font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,Helvetica Neue,Arial,"Apple Color Emoji","Segoe UI Emoji";
-      -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale
-    }
-    .container{max-width:980px;margin:0 auto;padding:18px}
-    header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}
-    .brand{display:flex;align-items:center;gap:10px}
-    .logo{width:44px;height:44px;border-radius:14px;background:var(--card);display:grid;place-items:center;box-shadow:var(--shadow);font-size:22px}
-    .title{font-weight:800;font-size:18px}
-    .subtitle{color:var(--muted);font-size:13px}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Berlin — Mini App</title>
 
-    .botbar{
-      display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 14px
-    }
-    .botname{padding:8px 12px;border-radius:999px;background:#141a26;border:1px solid rgba(255,255,255,.06);color:var(--muted);font-weight:700}
-    .tgbtn{background:var(--primary);color:#0b1220;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
-    .tgbtn:hover{filter:brightness(1.05)}
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 
-    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-    .tab{border:1px solid rgba(255,255,255,.08);background:transparent;color:var(--text);padding:8px 12px;border-radius:10px;cursor:pointer;font-weight:700}
-    .tab.active{background:var(--primary);border-color:var(--primary);color:#0b1220}
+<style>
+:root{
+  --bg:#0f1115;
+  --card:#171b24;
+  --text:#fff;
+  --muted:#9aa3b2;
+  --primary:#6aa0ff;
+}
 
-    .bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#121620;border-radius:12px;margin:10px 0 14px}
-    .bar input[type="search"]{flex:1;background:transparent;border:0;color:var(--text);font-size:14px;outline:none}
+body{
+  margin:0;
+  font-family:Arial;
+  background:var(--bg);
+  color:var(--text);
+}
 
-    .tags{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
-    .chip{font-size:12px;color:var(--muted);background:rgba(255,255,255,.06);padding:5px 9px;border-radius:999px;cursor:pointer;border:1px solid rgba(255,255,255,.06)}
-    .chip.active{background:var(--accent);color:#2b1a00;border-color:var(--accent);font-weight:800}
+.container{
+  padding:15px;
+  max-width:800px;
+  margin:auto;
+}
 
-    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-    @media (max-width:920px){.grid{grid-template-columns:repeat(2,1fr)}}
-    @media (max-width:560px){.grid{grid-template-columns:1fr}}
+/* 🔥 ХЕДЕР */
+.header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:15px;
+  gap:10px;
+}
 
-    .card{background:var(--card);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;border:1px solid rgba(255,255,255,.06)}
-    .card h3{margin:0;font-size:16px}
-    .meta{color:var(--muted);font-size:12px}
-    .actions{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
-    .btn{border:1px solid rgba(255,255,255,.08);background:transparent;color:var(--text);padding:8px 10px;border-radius:10px;cursor:pointer;font-weight:700}
-    .btn.primary{background:var(--primary);color:#0b1220;border-color:var(--primary)}
-    .btn.ok{background:var(--ok);color:#06120a;border-color:var(--ok)}
-    .btn.danger{background:var(--danger);color:#160606;border-color:var(--danger)}
-    .fav{margin-left:auto;background:#1b2436}
-    .tagrow{display:flex;gap:6px;flex-wrap:wrap}
-    .small{font-size:12px;color:var(--muted)}
-    .empty{color:var(--muted);text-align:center;padding:30px 6px}
+.header h1{
+  font-size:20px;
+  margin:0;
+}
 
-    /* modal */
-    .modal{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.5);z-index:40}
-    .sheet{width:100%;max-width:720px;background:var(--card);border-radius:16px 16px 0 0;padding:16px;border:1px solid rgba(255,255,255,.08)}
-    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-    .sheet h3{margin:0 0 4px 0}
-    .close{margin-left:auto;background:#192033;border:1px solid rgba(255,255,255,.08);color:var(--muted)}
-    .copy{background:#1e2942}
-    .sheet .k{color:var(--muted);font-size:12px}
-    .sheet .v{font-weight:700}
+.header-buttons{
+  display:flex;
+  gap:8px;
+}
 
-    .footer{margin:26px 0 40px;text-align:center;color:var(--muted);font-size:12px}
-    .link{color:var(--primary);text-decoration:none}
-  </style>
+.top-btn{
+  padding:8px 10px;
+  background:#1c2230;
+  border-radius:10px;
+  font-size:12px;
+  cursor:pointer;
+  white-space:nowrap;
+}
+
+.top-btn:active{
+  transform:scale(0.95);
+}
+
+/* категории */
+.tabs{
+  display:grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap:10px;
+  margin-bottom:15px;
+}
+
+.tab{
+  padding:10px;
+  background:#1c2230;
+  border-radius:12px;
+  cursor:pointer;
+  text-align:center;
+  font-size:13px;
+}
+
+.tab.active{
+  background:var(--primary);
+  color:#000;
+}
+
+/* карточки */
+.grid{
+  display:grid;
+  gap:10px;
+}
+
+.card{
+  background:var(--card);
+  padding:12px;
+  border-radius:14px;
+  cursor:pointer;
+  display:flex;
+  gap:10px;
+  align-items:center;
+}
+
+.card:active{
+  transform:scale(0.97);
+}
+
+.card img{
+  width:60px;
+  height:60px;
+  border-radius:10px;
+  object-fit:cover;
+}
+
+.card h3{
+  margin:0;
+  font-size:15px;
+}
+
+.price{
+  color:var(--primary);
+  font-weight:bold;
+  font-size:14px;
+}
+
+.small{
+  font-size:12px;
+  color:var(--muted);
+}
+
+.arrow{
+  margin-left:auto;
+  font-size:18px;
+  color:var(--muted);
+}
+
+/* modal */
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.6);
+  display:none;
+  justify-content:flex-end;
+  flex-direction:column;
+}
+
+.sheet{
+  background:var(--card);
+  border-radius:16px 16px 0 0;
+  padding:16px;
+  max-height:90%;
+  overflow:auto;
+}
+
+.sheet img{
+  width:100%;
+  border-radius:12px;
+  margin-bottom:10px;
+}
+
+.btn{
+  display:block;
+  width:100%;
+  padding:12px;
+  text-align:center;
+  background:var(--primary);
+  color:#000;
+  border-radius:10px;
+  text-decoration:none;
+  font-weight:bold;
+  margin-top:15px;
+}
+
+.close{
+  background:#2a3142;
+  margin-top:8px;
+}
+</style>
 </head>
+
 <body>
-  <div class="container">
-    <header>
-      <div class="brand">
-        <div class="logo">🗺️</div>
-        <div>
-          <div class="title">Справочник Берлина</div>
-          <div class="subtitle">Жильё • Работа • Врачи • Документы • Услуги</div>
-        </div>
-      </div>
-      <div class="botbar">
-        <div class="botname">@BOT_USERNAME_HERE</div>
-        <button class="tgbtn" id="openBot">Открыть в Telegram</button>
-      </div>
-    </header>
 
-    <!-- Навигация -->
-    <nav class="tabs" id="tabs">
-      <button class="tab active" data-cat="housing">Жильё</button>
-      <button class="tab" data-cat="jobs">Работа</button>
-      <button class="tab" data-cat="health">Врачи</button>
-      <button class="tab" data-cat="docs">Документы</button>
-      <button class="tab" data-cat="services">Услуги</button>
-      <button class="tab" data-cat="faq">FAQ</button>
-      <button class="tab" data-cat="fav">⭐ Избранное</button>
-    </nav>
+<div class="container">
 
-    <!-- Поиск -->
-    <div class="bar">
-      <span class="small">🔎</span>
-      <input id="search" type="search" placeholder="Поиск по названию, тегам, адресу…" />
-    </div>
+<!-- 🔥 ХЕДЕР -->
+<div class="header">
+  <h1>🗺️ Берлин</h1>
 
-    <!-- Теги (динамически) -->
-    <div class="tags" id="tags"></div>
-
-    <!-- Сетка карточек -->
-    <section id="grid" class="grid" aria-live="polite"></section>
-
-    <div class="footer">
-      Сделано для мини-приложения Telegram. Поддержка: <a class="link" href="https://t.me/BOT_USERNAME_HERE" target="_blank" rel="noopener">напишите боту</a>.
-    </div>
+  <div class="header-buttons">
+    <div class="top-btn" onclick="openChat()">💬 Чат</div>
+    <div class="top-btn" onclick="openAdmin()">📩 Админ</div>
   </div>
+</div>
 
-  <!-- Модалка карточки -->
-  <div id="modal" class="modal" role="dialog" aria-modal="true">
-    <div class="sheet">
-      <div class="row">
-        <h3 id="mTitle">Название</h3>
-        <button class="btn close" id="mClose">Закрыть</button>
-      </div>
-      <div class="small" id="mCategory">Категория</div>
-      <p id="mDesc" style="margin:10px 0 6px"></p>
+<div class="tabs">
+  <div class="tab active" data-cat="services">Услуги</div>
+  <div class="tab" data-cat="goods">Товары</div>
+  <div class="tab" data-cat="jobs">Работа</div>
+  <div class="tab" data-cat="housing">Жилье</div>
+  <div class="tab" data-cat="pereezd">Переезд</div>
+</div>
 
-      <div class="row small">
-        <span class="k">Адрес:</span><span class="v" id="mAddr">—</span>
-      </div>
-      <div class="row small">
-        <span class="k">Телефон:</span><span class="v" id="mPhone">—</span>
-        <button class="btn copy" id="copyPhone">Копировать</button>
-      </div>
-      <div class="row small">
-        <span class="k">Контакты:</span>
-        <a id="mSite" class="btn" href="#" target="_blank" rel="noopener">🌐 Сайт</a>
-        <a id="mTG" class="btn" href="#" target="_blank" rel="noopener">Telegram</a>
-        <a id="mWA" class="btn" href="#" target="_blank" rel="noopener">WhatsApp</a>
-      </div>
-      <div class="row small">
-        <span class="k">Теги:</span><span class="v" id="mTags">—</span>
-      </div>
-      <div class="actions" style="margin-top:12px">
-        <a id="mMap" class="btn primary" href="#" target="_blank" rel="noopener">📍 Посмотреть на карте</a>
-        <button id="mFav" class="btn fav">⭐ В избранное</button>
-        <button id="mShare" class="btn ok">Поделиться</button>
-      </div>
-    </div>
+<div id="grid" class="grid"></div>
+
+</div>
+
+<div class="modal" id="modal">
+  <div class="sheet">
+    <img id="mImg" src="">
+    <h2 id="mTitle"></h2>
+    <div class="price" id="mPrice"></div>
+    <p id="mDesc"></p>
+
+    <a id="mLink" class="btn" target="_blank">Написать</a>
+    <button class="btn close" onclick="closeModal()">Закрыть</button>
   </div>
+</div>
 
-  <script>
-    // ===== Базовые данные (пример). Добавляй свои пункты — и готово. =====
-    // поля: id, cat, title, desc, address, phone, site, tg, wa, tags[], mapQuery
-    const DATA = [
-      // ЖИЛЬЁ
-      { id:"wg1", cat:"housing", title:"WG-Gesucht",
-        desc:"Популярная площадка поиска комнат и квартир в Германии.",
-        address:"Онлайн", phone:"", site:"https://wg-gesucht.de", tg:"", wa:"",
-        tags:["площадка","аренда","комната"], mapQuery:"Berlin" },
-      { id:"im1", cat:"housing", title:"Immobilienscout24",
-        desc:"Крупнейший сайт для поиска жилья: квартиры, дома, коммерция.",
-        address:"Онлайн", phone:"", site:"https://immobilienscout24.de",
-        tg:"", wa:"", tags:["площадка","аренда","квартира"], mapQuery:"Berlin" },
-      { id:"miet1", cat:"housing", title:"Mieterverein Berlin",
-        desc:"Союз арендаторов: консультации по аренде и правам жильцов.",
-        address:"Spichernstr. 1, 10777 Berlin", phone:"+49 30 226260",
-        site:"https://mieterverein-berlin.de", tg:"", wa:"",
-        tags:["юристы","аренда","консультация"], mapQuery:"Spichernstr. 1, Berlin" },
+<script>
 
-      // РАБОТА
-      { id:"job1", cat:"jobs", title:"StepStone",
-        desc:"Сайт вакансий по всей Германии. Удобные фильтры и подписки.",
-        address:"Онлайн", phone:"", site:"https://stepstone.de", tg:"", wa:"",
-        tags:["вакансии","офис","IT"], mapQuery:"Berlin" },
-      { id:"job2", cat:"jobs", title:"Indeed",
-        desc:"Большая база вакансий. Полезно для поиска первой работы.",
-        address:"Онлайн", phone:"", site:"https://de.indeed.com", tg:"", wa:"",
-        tags:["вакансии","любой опыт"], mapQuery:"Berlin" },
+const tg = window.Telegram.WebApp;
+tg.expand();
 
-      // ВРАЧИ
-      { id:"med1", cat:"health", title:"Charité – Universitätsmedizin",
-        desc:"Одна из крупнейших клиник Европы. Запись онлайн.",
-        address:"Charitéplatz 1, 10117 Berlin", phone:"+49 30 45050",
-        site:"https://www.charite.de/en", tg:"", wa:"", tags:["клиника","университетская"],
-        mapQuery:"Charité Berlin" },
-      { id:"med2", cat:"health", title:"Apothekenfinder",
-        desc:"Поиск ближайших аптек и дежурных аптек по городу.",
-        address:"Онлайн", phone:"", site:"https://www.aponet.de/apotheke/notdienstsuche",
-        tg:"", wa:"", tags:["аптеки","дежурные"], mapQuery:"Berlin" },
+/* 🔥 ссылки (замени на свои) */
+function openChat(){
+  const url = "https://t.me/berlin_chatts";
+  if (tg) tg.openTelegramLink(url);
+  else window.open(url, "_blank");
+}
 
-      // ДОКУМЕНТЫ
-      { id:"amt1", cat:"docs", title:"Bürgeramt Termin",
-        desc:"Онлайн-запись в Bürgeramt: регистрация адреса (Anmeldung) и др.",
-        address:"Разные адреса", phone:"", site:"https://service.berlin.de/terminvereinbarung",
-        tg:"", wa:"", tags:["запись","регистрация","anmeldung"], mapQuery:"Bürgeramt Berlin" },
-      { id:"tr1", cat:"docs", title:"Переводчик (рус/укр-de)",
-        desc:"Сертифицированный переводчик. Принимает по записи.",
-        address:"Friedrichstr. 100, Berlin", phone:"+49 176 11111111",
-        site:"", tg:"https://t.me/username", wa:"https://wa.me/4917611111111",
-        tags:["переводы","нотариат"], mapQuery:"Friedrichstr. 100, Berlin" },
+function openAdmin(){
+  const url = "https://t.me/Nameid53277432";
+  if (tg) tg.openTelegramLink(url);
+  else window.open(url, "_blank");
+}
 
-      // УСЛУГИ
-      { id:"srv1", cat:"services", title:"Ремонт и мелкие работы",
-        desc:"Сборка мебели, мелкий ремонт, электрика. Быстрый выезд.",
-        address:"Berlin", phone:"+49 160 22222222", site:"",
-        tg:"https://t.me/username2", wa:"https://wa.me/4916022222222",
-        tags:["мастер","ремонт","электрика"], mapQuery:"Berlin" },
-      { id:"srv2", cat:"services", title:"Переезды и перевозки",
-        desc:"Газель/ван. Поможем с переездом по Берлину и землям.",
-        address:"Berlin", phone:"+49 157 33333333", site:"",
-        tg:"", wa:"https://wa.me/4915733333333",
-        tags:["грузоперевозки","переезд"], mapQuery:"Berlin" },
+const DATA = [
 
-      // FAQ (вопрос/ответ в описании)
-      { id:"faq1", cat:"faq", title:"Как сделать Anmeldung?",
-        desc:"1) Найти жильё и получить Wohnungsgeberbestätigung; 2) записаться в Bürgeramt; 3) прийти с паспортом и документами; 4) получить Meldebescheinigung.",
-        address:"—", phone:"", site:"https://service.berlin.de/terminvereinbarung",
-        tg:"", wa:"", tags:["anmeldung","регистрация"], mapQuery:"Berlin" },
-      { id:"faq2", cat:"faq", title:"Как открыть банковский счёт?",
-        desc:"Онлайн-банки (N26, Vivid) — быстро и на английском. Классические банки — с записью в отделение и документами.",
-        address:"—", phone:"", site:"", tg:"", wa:"", tags:["банк","счёт"], mapQuery:"Berlin" }
-    ];
 
-    const CATS = {
-      housing:"Жильё", jobs:"Работа", health:"Врачи",
-      docs:"Документы", services:"Услуги", faq:"FAQ", fav:"Избранное"
-    };
 
-    // ===== DOM =====
-    const $tabs = document.getElementById("tabs");
-    const $grid = document.getElementById("grid");
-    const $tags = document.getElementById("tags");
-    const $search = document.getElementById("search");
-    const $modal = document.getElementById("modal");
-    const $mTitle = document.getElementById("mTitle");
-    const $mCategory = document.getElementById("mCategory");
-    const $mDesc = document.getElementById("mDesc");
-    const $mAddr = document.getElementById("mAddr");
-    const $mPhone = document.getElementById("mPhone");
-    const $mSite = document.getElementById("mSite");
-    const $mTG = document.getElementById("mTG");
-    const $mWA = document.getElementById("mWA");
-    const $mTags = document.getElementById("mTags");
-    const $mMap = document.getElementById("mMap");
-    const $mFav = document.getElementById("mFav");
-    const $mShare = document.getElementById("mShare");
-    const $mClose = document.getElementById("mClose");
-    const $openBot = document.getElementById("openBot");
+];
 
-    // ===== STATE =====
-    let state = {
-      cat:"housing",
-      q:"",
-      tag:null,
-      fav:new Set(JSON.parse(localStorage.getItem("fav")||"[]"))
-    };
+let current = "services";
 
-    // Telegram open
-    $openBot.addEventListener("click", ()=>{
-      const url = "https://t.me/BOT_USERNAME_HERE";
-      if (window.Telegram?.WebApp) {
-        Telegram.WebApp.openTelegramLink(url);
-      } else {
-        window.open(url, "_blank");
-      }
-    });
+const grid = document.getElementById("grid");
 
-    // Теги из текущей категории
-    function buildTags(){
-      const pool = (state.cat==="fav"
-        ? DATA.filter(x=>state.fav.has(x.id))
-        : DATA.filter(x=>x.cat===state.cat)
-      );
-      const set = new Set();
-      pool.forEach(x=>x.tags?.forEach(t=>set.add(t)));
-      $tags.innerHTML = "";
-      if (set.size===0){ return; }
-      const all = document.createElement("button");
-      all.className = "chip"+(state.tag===null?" active":"");
-      all.textContent = "Все теги";
-      all.onclick = ()=>{ state.tag=null; render(); };
-      $tags.appendChild(all);
-      [...set].sort().forEach(t=>{
-        const b=document.createElement("button");
-        b.className="chip"+(state.tag===t?" active":"");
-        b.textContent=t;
-        b.onclick=()=>{ state.tag = state.tag===t?null:t; render(); };
-        $tags.appendChild(b);
-      });
-    }
-
-    // Карточка
-    function card(item){
-      const div = document.createElement("div");
-      div.className = "card";
-      div.innerHTML = `
-        <h3>${item.title}</h3>
-        <div class="meta">${CATS[item.cat] || ""}</div>
-        <div class="small">${item.desc}</div>
-        <div class="tagrow">${(item.tags||[]).map(t=>`<span class="chip">${t}</span>`).join("")}</div>
-        <div class="actions">
-          <button class="btn primary">Открыть</button>
-          <button class="btn ${state.fav.has(item.id)?"danger":"fav"}" data-id="${item.id}">
-            ${state.fav.has(item.id)?"− Удалить":"⭐ В избранное"}
-          </button>
-        </div>
-      `;
-      div.querySelector(".btn.primary").onclick = ()=>openModal(item);
-      const favBtn = div.querySelector("[data-id]");
-      favBtn.onclick = ()=>{
-        toggleFav(item.id);
-        render();
-      };
-      return div;
-    }
-
-    function toggleFav(id){
-      if (state.fav.has(id)) state.fav.delete(id); else state.fav.add(id);
-      localStorage.setItem("fav", JSON.stringify([...state.fav]));
-    }
-
-    // Рендер сетки
-    function render(){
-      document.querySelectorAll(".tab").forEach(t=>{
-        t.classList.toggle("active", t.dataset.cat===state.cat);
-      });
-      buildTags();
-
-      let list = state.cat==="fav"
-        ? DATA.filter(x=>state.fav.has(x.id))
-        : DATA.filter(x=>x.cat===state.cat);
-
-      const q = state.q.trim().toLowerCase();
-      if (q){
-        list = list.filter(x=>
-          (x.title||"").toLowerCase().includes(q) ||
-          (x.desc||"").toLowerCase().includes(q) ||
-          (x.address||"").toLowerCase().includes(q) ||
-          (x.tags||[]).some(t=>t.toLowerCase().includes(q))
-        );
-      }
-      if (state.tag){
-        list = list.filter(x=>x.tags?.includes(state.tag));
-      }
-
-      $grid.innerHTML = "";
-      if (list.length===0){
-        $grid.innerHTML = `<div class="empty">Ничего не найдено. Измени запрос или теги.</div>`;
-        return;
-      }
-      list.forEach(x=>$grid.appendChild(card(x)));
-    }
-
-    // Модалка
-    function openModal(it){
-      $mTitle.textContent = it.title;
-      $mCategory.textContent = CATS[it.cat] || "";
-      $mDesc.textContent = it.desc || "—";
-      $mAddr.textContent = it.address || "—";
-      $mPhone.textContent = it.phone || "—";
-      $mTags.textContent = (it.tags||[]).join(", ") || "—";
-
-      // ссылки
-      setupLink($mSite, it.site, "🌐 Сайт");
-      setupLink($mTG, it.tg, "Telegram");
-      setupLink($mWA, it.wa, "WhatsApp");
-
-      const mapQuery = encodeURIComponent(it.mapQuery || it.address || "Berlin");
-      $mMap.href = `https://www.openstreetmap.org/search?query=${mapQuery}`;
-
-      $mFav.textContent = (state.fav.has(it.id) ? "− Удалить из избранного" : "⭐ В избранное");
-      $mFav.onclick = ()=>{ toggleFav(it.id); $mFav.textContent = (state.fav.has(it.id) ? "− Удалить из избранного" : "⭐ В избранное"); render(); };
-
-      $mShare.onclick = async ()=>{
-        const url = location.href.split("#")[0];
-        const text = `Полезно в Берлине: ${it.title}\n${it.desc}\n${url}`;
-        if (navigator.share){
-          try{ await navigator.share({title:it.title,text, url}); }catch{}
-        } else {
-          await navigator.clipboard.writeText(text);
-          alert("Ссылка скопирована");
-        }
-      };
-      document.getElementById("copyPhone").onclick = async ()=>{
-        if (it.phone){ await navigator.clipboard.writeText(it.phone); alert("Телефон скопирован"); }
-      };
-
-      $modal.style.display = "flex";
-    }
-    function setupLink(a, href, label){
-      if (href){ a.href = href; a.style.display="inline-block"; a.textContent = label; }
-      else { a.style.display="none"; }
-    }
-    function closeModal(){ $modal.style.display="none"; }
-
-    // события
-    $tabs.addEventListener("click", (e)=>{
-      const btn = e.target.closest(".tab");
-      if (!btn) return;
-      state.cat = btn.dataset.cat;
-      state.tag = null;
-      render();
-      // Telegram main button (по желанию)
-      if (window.Telegram?.WebApp){
-        const app = Telegram.WebApp;
-        app.MainButton.setText(`Открыть @BOT_USERNAME_HERE`);
-        app.MainButton.show();
-        app.MainButton.onClick(()=> app.openTelegramLink("https://t.me/BOT_USERNAME_HERE"));
-      }
-    });
-    $search.addEventListener("input", e=>{ state.q = e.target.value; render(); });
-    $mClose.addEventListener("click", closeModal);
-    $modal.addEventListener("click", (e)=>{ if (e.target===$modal) closeModal(); });
-
-    // инициализация темы из Telegram
-    (function initTheme(){
-      if (window.Telegram?.WebApp){
-        const app = Telegram.WebApp;
-        app.expand();
-        const p = app.themeParams || {};
-        const css = document.documentElement.style;
-        if (p.bg_color) css.setProperty('--bg', p.bg_color);
-        if (p.secondary_bg_color) css.setProperty('--card', p.secondary_bg_color);
-        if (p.text_color) css.setProperty('--text', p.text_color);
-        if (p.hint_color) css.setProperty('--muted', p.hint_color);
-        if (p.button_color) css.setProperty('--primary', p.button_color);
-      }
-    })();
-
-    // старт
+document.querySelectorAll(".tab").forEach(tab=>{
+  tab.onclick = ()=>{
+    document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+    tab.classList.add("active");
+    current = tab.dataset.cat;
     render();
-  </script>
+  }
+});
+
+function render(){
+  grid.innerHTML = "";
+
+  DATA.filter(x=>x.cat===current).forEach(item=>{
+
+    const div = document.createElement("div");
+    div.className="card";
+
+    div.innerHTML = `
+      <img src="${item.img}">
+      <div>
+        <h3>${item.title}</h3>
+        <div class="price">${item.price}</div>
+        <div class="small">${item.desc.substring(0,60)}...</div>
+      </div>
+      <div class="arrow">➡️</div>
+    `;
+
+    div.onclick = ()=>openModal(item);
+
+    grid.appendChild(div);
+  });
+}
+
+function openModal(item){
+  document.getElementById("mImg").src = item.img;
+  document.getElementById("mTitle").innerText = item.title;
+  document.getElementById("mPrice").innerText = item.price;
+  document.getElementById("mDesc").innerText = item.desc;
+  document.getElementById("mLink").href = item.link;
+
+  document.getElementById("modal").style.display="flex";
+}
+
+function closeModal(){
+  document.getElementById("modal").style.display="none";
+}
+
+render();
+
+</script>
+
 </body>
 </html>
-
-
